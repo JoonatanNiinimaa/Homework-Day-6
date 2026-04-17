@@ -53,7 +53,7 @@ class ProcurementState(TypedDict):
 llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
 
 # ─── TOOL ─────────────────────────────────────────────────────────────────────
-
+# Used in task 1
 # @tool
 # def get_unit_price(vendor: str) -> float:
 #     """Return unit price for a vendor."""
@@ -63,14 +63,14 @@ llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
 #         "HP": 259.0,
 #     }
 #     return prices[vendor]
+
+
 def fetch_laptop_products():
     url = "https://dummyjson.com/products/category/laptops"
     response = requests.get(url)
     data = response.json()
 
     return data.get("products", [])
-
-# ─── NODE 1 ──────────────────────────────────────────────────────────────────
 
 def lookup_vendors(state: ProcurementState) -> dict:
     match = re.search(r"(\d+)\s+laptops?", state["request"].lower())
@@ -91,8 +91,6 @@ def lookup_vendors(state: ProcurementState) -> dict:
     "quantity": quantity
     }   
 
-
-# ─── NODE 2  ────────────────────────────────────────────────
 
 def fetch_pricing(state: ProcurementState) -> dict:
     print("\n[Step 2] Fetching real laptop products from API...")
@@ -123,7 +121,6 @@ def fetch_pricing(state: ProcurementState) -> dict:
             "total": fallback_price * quantity,
         }
 
-    # pick cheapest
     best_product = min(valid_products, key=lambda p: p["price"])
 
     unit_price = best_product["price"]
@@ -144,7 +141,6 @@ def fetch_pricing(state: ProcurementState) -> dict:
         "total": total,
     }
 
-# ─── NODE 3 ──────────────────────────────────────────────────────────────────
 def compare_quotes(state):
     print("\n[Step 3] Finalizing quote from selected product...")
 
@@ -177,9 +173,6 @@ def route_after_comparison(state: ProcurementState) -> str:
     else:
         return "submit_purchase_order"
 
-
-# ─── NODE 4 (FIXED INTERRUPT) ────────────────────────────────────────────────
-
 def request_approval(state: ProcurementState) -> dict:
     if state.get("approval_status"):
         return {}  # already handled on resume
@@ -200,9 +193,6 @@ def request_approval(state: ProcurementState) -> dict:
 
     return {"approval_status": decision}
 
-
-# ─── NODE 5 ──────────────────────────────────────────────────────────────────
-
 def submit_purchase_order(state):
     approval = state.get("approval_status", "")
 
@@ -215,8 +205,6 @@ def submit_purchase_order(state):
     return {
         "po_number": "PO-2026-00342"
     }
-
-# ─── NODE 6 ──────────────────────────────────────────────────────────────────
 
 def notify_employee(state: ProcurementState) -> dict:
     print("\n[Step 6] Notifying employee...")
