@@ -36,5 +36,5 @@ export GOOGLE_API_KEY=your-api-key-here
 ### 4. Run a demo
 
 ```bash
-python demo1-hello-world-graph.py
+python demo8.1-purchase-agent.py
 ```
